@@ -4,7 +4,7 @@ import { CATALOG } from './core/data/catalog';
 
 /**
  * Tudo é gerado estaticamente no build (JAMStack).
- * Os slugs vêm do conteúdo baixado do Prismic antes do build.
+ * Os slugs vêm do conteúdo baixado do Orbia (Delivery API) antes do build.
  */
 export const serverRoutes: ServerRoute[] = [
   {

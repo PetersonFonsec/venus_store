@@ -1,0 +1,75 @@
+name: Republicar quando o conteúdo mudar
+
+# O site é estático: o conteúdo do Orbia entra no build. O Orbia ainda não tem webhooks, então
+# este workflow confere a cada 10 minutos se algo foi publicado, alterado ou despublicado e,
+# só nesse caso, chama o Deploy Hook da Vercel.
+#
+# Segredos do repositório (Settings > Secrets and variables > Actions):
+#   ORBIA_DELIVERY_API_KEY   chave da Delivery API (a mesma usada no build da Vercel)
+#   VERCEL_DEPLOY_HOOK_URL   Deploy Hook do projeto na Vercel (Settings > Git > Deploy Hooks)
+# Sem eles, o workflow não faz nada.
+
+on:
+  schedule:
+    - cron: '*/10 * * * *'
+  workflow_dispatch:
+
+concurrency:
+  group: republish
+  cancel-in-progress: false
+
+permissions:
+  contents: read
+
+jobs:
+  check:
+    runs-on: ubuntu-latest
+    timeout-minutes: 5
+    env:
+      ORBIA_DELIVERY_API_KEY: ${{ secrets.ORBIA_DELIVERY_API_KEY }}
+      VERCEL_DEPLOY_HOOK_URL: ${{ secrets.VERCEL_DEPLOY_HOOK_URL }}
+    steps:
+      - name: Conferir segredos
+        id: secrets
+        run: |
+          if [ -n "$ORBIA_DELIVERY_API_KEY" ] && [ -n "$VERCEL_DEPLOY_HOOK_URL" ]; then
+            echo "ok=true" >> "$GITHUB_OUTPUT"
+          else
+            echo "Segredos não configurados: nada a fazer."
+          fi
+
+      - uses: actions/checkout@v4
+        if: steps.secrets.outputs.ok == 'true'
+
+      - uses: actions/setup-node@v4
+        if: steps.secrets.outputs.ok == 'true'
+        with:
+          node-version: 22
+
+      - name: Impressão digital do conteúdo publicado
+        id: fp
+        if: steps.secrets.outputs.ok == 'true'
+        run: echo "hash=$(node scripts/orbia-fingerprint.mjs)" >> "$GITHUB_OUTPUT"
+
+      - name: Já publicado?
+        id: seen
+        if: steps.secrets.outputs.ok == 'true'
+        uses: actions/cache/restore@v4
+        with:
+          path: .orbia-fingerprint
+          key: orbia-content-${{ steps.fp.outputs.hash }}
+          lookup-only: true
+
+      - name: Disparar deploy na Vercel
+        if: steps.secrets.outputs.ok == 'true' && steps.seen.outputs.cache-hit != 'true'
+        run: |
+          curl -fsS -X POST "$VERCEL_DEPLOY_HOOK_URL" -o /dev/null
+          echo "${{ steps.fp.outputs.hash }}" > .orbia-fingerprint
+          echo "Conteúdo mudou: deploy disparado."
+
+      - name: Lembrar este conteúdo
+        if: steps.secrets.outputs.ok == 'true' && steps.seen.outputs.cache-hit != 'true'
+        uses: actions/cache/save@v4
+        with:
+          path: .orbia-fingerprint
+          key: orbia-content-${{ steps.fp.outputs.hash }}

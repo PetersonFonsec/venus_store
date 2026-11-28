@@ -1,10 +1,10 @@
 /**
  * Formato dos dados que o site consome.
- * Mapeia os custom types do Prismic (seller, category, product); a conversão
- * fica em scripts/prismic-fetch-content.mjs.
+ * Vem dos Content Types do Orbia (scripts/orbia/model.mjs); a conversão fica em
+ * scripts/orbia/catalog.mjs.
  */
 
-/** UID do documento `category` no Prismic (perfumaria, corpo-e-banho...). */
+/** Slug do registro `category` no Orbia (perfumaria, corpo-e-banho...). */
 export type CategoryId = string;
 
 export interface Category {
@@ -48,7 +48,7 @@ export interface Product {
   notes?: OlfactoryNotes;
   review: ProductReview;
   featured?: boolean;
-  /** URL de foto (Prismic). Se ausente, usa a ilustração. */
+  /** Caminho da foto (baixada do Orbia no build). Se ausente, usa a ilustração. */
   image?: string;
   art: { kind: ArtKind; tone: ArtTone };
 }
@@ -60,7 +60,7 @@ export interface Seller {
   whatsapp: string;
   instagram: string;
   since: number;
-  /** Foto (Prismic). Se ausente, mostra a inicial do nome. */
+  /** Foto (baixada do Orbia no build). Se ausente, mostra a inicial do nome. */
   photo?: string;
   bio: string[];
   stats: { value: number; suffix?: string; label: string }[];

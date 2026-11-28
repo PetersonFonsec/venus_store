@@ -3,16 +3,17 @@
   "version": "0.0.0",
   "scripts": {
     "ng": "ng",
-    "prestart": "npm run prismic:content",
+    "prestart": "npm run orbia:content",
     "start": "ng serve",
-    "prebuild": "npm run prismic:content",
+    "prebuild": "npm run orbia:content",
     "build": "ng build",
     "watch": "ng build --watch --configuration development",
-    "pretest": "npm run prismic:content",
+    "pretest": "npm run orbia:content",
     "test": "ng test",
     "server": "npx http-server ./dist/venus-store/browser -p 8080",
-    "prismic:push": "node scripts/prismic-push-types.mjs",
-    "prismic:content": "node scripts/prismic-fetch-content.mjs"
+    "orbia:content": "node scripts/orbia-fetch-content.mjs",
+    "orbia:migrate": "node scripts/orbia-migrate-from-prismic.mjs",
+    "test:scripts": "node --test scripts/orbia/*.test.mjs"
   },
   "private": true,
   "dependencies": {
