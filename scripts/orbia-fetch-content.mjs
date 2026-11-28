@@ -5,9 +5,10 @@
 // Grava src/app/core/data/catalog.content.json e copia as imagens para public/content/, porque
 // as URLs de mídia da Delivery API são assinadas e expiram em minutos.
 //
-// Sem ORBIA_DELIVERY_API_KEY (CI, dev local), ou com o Orbia ainda sem vendedora ou produtos
+// Sem ORBIA_DELIVERY_API_KEY (CI, dev local, previews), ou com o Orbia ainda sem vendedora ou produtos
 // publicados, grava `null` e o site usa o catalog.mock.ts. Com a chave definida e a API ou uma
-// imagem falhando, o build falha, para nunca publicar o mock no lugar do conteúdo real.
+// imagem falhando, o build falha, para nunca publicar o mock no lugar do conteúdo real. Na
+// produção da Vercel (VERCEL_ENV=production) a chave é obrigatória pelo mesmo motivo.
 import { mkdirSync, rmSync, writeFileSync } from 'node:fs';
 import { join } from 'node:path';
 
@@ -24,6 +25,12 @@ const baseUrl = process.env.ORBIA_API_URL?.trim() || 'https://api.orbiacms.com.b
 const save = (content) => writeFileSync(OUT, JSON.stringify(content, null, 2) + '\n');
 
 rmSync(MEDIA_DIR, { recursive: true, force: true });
+
+if (!apiKey && process.env.VERCEL_ENV === 'production') {
+  // Nunca publicar o mock em produção: o build falha e a Vercel mantém o deploy anterior no ar.
+  console.error('✗ ORBIA_DELIVERY_API_KEY não definida no ambiente de produção da Vercel.');
+  process.exit(1);
+}
 
 if (!apiKey) {
   save(null);

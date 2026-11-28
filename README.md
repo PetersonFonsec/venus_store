@@ -44,6 +44,7 @@ O conteúdo é editado no [Orbia](https://orbiacms.com.br) (painel web e app) e 
 | `ORBIA_API_URL` | Opcional. Padrão `https://api.orbiacms.com.br`. |
 
 - **A chave é um segredo de servidor.** Fica só nas variáveis de ambiente da Vercel e nos segredos do GitHub, nunca no código nem em variáveis expostas ao navegador. O site é estático: a chave só é usada no build e não vai para o bundle (confira com `grep -r orbia_ dist/` depois do build).
+- Sem a chave, o build usa o mock, exceto na produção da Vercel (`VERCEL_ENV=production`), onde ele falha e o deploy anterior continua no ar.
 - Sem vendedora ou sem produtos publicados no Orbia, o build usa o mock e avisa no log.
 - Com a chave definida e a API ou uma foto falhando, o build falha, para nunca publicar o mock no lugar do conteúdo real.
 - As URLs de mídia da Delivery API são assinadas e expiram em minutos; por isso o build baixa as fotos e serve cópias próprias em `/content/`.
