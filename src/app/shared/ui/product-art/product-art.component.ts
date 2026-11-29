@@ -26,7 +26,7 @@ let uid = 0;
 
 /**
  * Ilustração vetorial do produto (placeholder elegante até termos as fotos).
- * Troque por <img> quando o Prismic tiver a imagem.
+ * Troque por <img> quando o Orbia tiver a imagem.
  */
 @Component({
   selector: 'app-product-art',

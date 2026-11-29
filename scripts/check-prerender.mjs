@@ -7,7 +7,7 @@ const DIST = 'dist/venus-store';
 const BROWSER = join(DIST, 'browser');
 const STATIC_ROUTES = ['/', '/produtos', '/sobre'];
 
-// Slugs do conteúdo do Prismic (catalog.content.json) ou, sem ele, do mock.
+// Slugs do conteúdo do Orbia (catalog.content.json) ou, sem ele, do mock.
 const content = JSON.parse(readFileSync('src/app/core/data/catalog.content.json', 'utf8'));
 const slugs = content
   ? content.products.map((p) => p.slug)

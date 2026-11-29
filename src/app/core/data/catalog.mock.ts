@@ -2,7 +2,7 @@ import { Category, Product, Seller } from '../models/product.model';
 
 /*
  * Conteúdo de exemplo para montar o layout.
- * Nome, WhatsApp, preços e estoque são fictícios — tudo isso virá do Prismic.
+ * Nome, WhatsApp, preços e estoque são fictícios — tudo isso vem do Orbia.
  */
 
 export const SELLER: Seller = {

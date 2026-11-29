@@ -4,7 +4,7 @@ import { CATALOG } from '../data/catalog';
 import { CategoryId, Product } from '../models/product.model';
 
 /**
- * Única porta de entrada para o conteúdo (Prismic no build, ou o mock sem ele).
+ * Única porta de entrada para o conteúdo (Orbia no build, ou o mock sem ele).
  */
 @Injectable({ providedIn: 'root' })
 export class CatalogService {
